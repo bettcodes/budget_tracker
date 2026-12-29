@@ -86,17 +86,25 @@ Until email is set up, the reset link is printed in the terminal.
 
 ## Putting it online
 
-Set these in your host's settings:
+The app is ready for [Render](https://render.com). Create a **Web Service** from this
+repository, in the region closest to the database, with these settings:
 
-- `NODE_ENV=production`
-- `HOST=0.0.0.0`
-- `DATABASE_URL` and `DB_CA_CERT`, as in `.env`
-- `APP_URL`: the app's address, which must start with `https://`
-- `SMTP_URL` and `MAIL_FROM`: the email service for password resets
+- Build command: `npm ci`
+- Start command: `npm run migrate && npm start`
+- Health check path: `/login`
+- A secret file called `ca.pem`, holding the database's CA certificate
 
-The app expects one proxy in front of it that handles HTTPS, which is how most
-hosts work. Choose a host in the same region as the database, because every
-screen makes several trips to it.
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `HOST` | `0.0.0.0` |
+| `DB_CA_CERT` | `/etc/secrets/ca.pem` |
+| `DATABASE_URL` | The database's address |
+| `SMTP_URL` | The email service, for password resets. Render's free plan blocks ports 25, 465 and 587, so use 2525 |
+| `MAIL_FROM` | The sender, such as `Money Tracker <hello@example.com>` |
+
+On other hosts, also set `APP_URL` to the app's `https://` address. The app expects
+one proxy in front of it that handles HTTPS.
 
 ## Status
 

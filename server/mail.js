@@ -2,8 +2,16 @@ import nodemailer from 'nodemailer';
 import { config } from './config.js';
 
 const transport = config.smtpUrl
-  ? nodemailer.createTransport({ url: config.smtpUrl, requireTLS: true })
+  ? nodemailer.createTransport({ url: config.smtpUrl, requireTLS: true, connectionTimeout: 20_000 })
   : null;
+
+/** Says in the log whether the email settings work, before anyone needs a reset link. */
+export function checkMail() {
+  transport?.verify().then(
+    () => console.log('Email sending is ready.'),
+    (error) => console.error('Email sending does NOT work:', error.message || error.code),
+  );
+}
 
 export async function sendResetLink(email, link) {
   if (!transport) {

@@ -12,6 +12,7 @@ import { goalRoutes } from './routes/goals.js';
 import { homeRoutes } from './routes/home.js';
 import { reportRoutes } from './routes/reports.js';
 import { transactionRoutes } from './routes/transactions.js';
+import { checkMail } from './mail.js';
 import { currentUser, sessionToken } from './session.js';
 
 const app = express();
@@ -97,6 +98,7 @@ app.listen(config.port, config.host, (error) => {
   }
   console.log(`App running at http://localhost:${config.port}`);
   warmUp();
+  checkMail();
   if (config.host === '0.0.0.0' && !config.isProduction) {
     const addresses = Object.values(networkInterfaces()).flat()
       .filter(({ family, internal }) => family === 'IPv4' && !internal);

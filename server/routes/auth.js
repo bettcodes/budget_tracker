@@ -6,6 +6,7 @@ import { cleanEmail, validateNewPassword, validateSignup } from '../logic/valida
 import { sendResetLink } from '../mail.js';
 import * as users from '../queries/users.js';
 import { endSession, startSession } from '../session.js';
+import { visitorAddress } from '../visitor.js';
 
 export const authRoutes = Router();
 
@@ -25,7 +26,7 @@ const tooMany = (res) =>
 authRoutes.post('/signup', async (req, res) => {
   const { value, errors } = validateSignup(req.body);
   if (errors) return fail(res, 400, errors);
-  if (!signupsPerAddress.allow(req.ip)) return tooMany(res);
+  if (!signupsPerAddress.allow(visitorAddress(req))) return tooMany(res);
 
   const userId = await users.createUser(value, await hashPassword(value.password));
   if (!userId) {
@@ -43,9 +44,9 @@ authRoutes.post('/login', async (req, res) => {
 
   // Every try is counted first, so many at once cannot slip past the limit.
   const tries = [
-    [loginsPerPerson, `${req.ip} ${email}`],
+    [loginsPerPerson, `${visitorAddress(req)} ${email}`],
     [loginsPerEmail, email],
-    [loginsPerAddress, req.ip],
+    [loginsPerAddress, visitorAddress(req)],
   ];
   if (tries.map(([limiter, key]) => limiter.allow(key)).includes(false)) return tooMany(res);
 
@@ -65,7 +66,7 @@ authRoutes.post('/logout', async (req, res) => {
 authRoutes.post('/forgot', async (req, res) => {
   const email = cleanEmail(req.body?.email);
   if (!email) return fail(res, 400, { email: 'Enter a valid email address.' });
-  if (!resetsPerAddress.allow(req.ip) || !resetsPerEmail.allow(email)) return tooMany(res);
+  if (!resetsPerAddress.allow(visitorAddress(req)) || !resetsPerEmail.allow(email)) return tooMany(res);
 
   // Answer first and always the same way, so nobody can find out who has an account.
   res.sendStatus(204);
@@ -85,7 +86,7 @@ authRoutes.post('/reset', async (req, res) => {
   const { token, password } = req.body ?? {};
   const passwordError = validateNewPassword(password);
   if (passwordError) return fail(res, 400, { password: passwordError });
-  if (!resetsPerAddress.allow(req.ip)) return tooMany(res);
+  if (!resetsPerAddress.allow(visitorAddress(req))) return tooMany(res);
 
   const done = typeof token === 'string'
     && await users.resetPassword(hashToken(token), await hashPassword(password));

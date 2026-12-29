@@ -1,6 +1,10 @@
 import pg from 'pg';
 import { config } from './config.js';
 
+// The free plan allows 20 connections in total. Online, an old and a new copy of
+// the app overlap for a moment during each update, so each one takes fewer.
+const MAX_CONNECTIONS = config.isProduction ? 3 : 5;
+
 // Keep DATE as "YYYY-MM-DD". The default turns it into a JavaScript Date,
 // which can move it to the wrong day in another timezone.
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
@@ -15,7 +19,7 @@ pg.types.setTypeParser(pg.types.builtins.INT8, (value) => {
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   ssl: { ca: config.caCertificate, rejectUnauthorized: true },
-  max: 5, // small, because the free plan allows few connections
+  max: MAX_CONNECTIONS,
   connectionTimeoutMillis: 10_000,
   // Opening a connection takes seconds when the database is far away, so keep them.
   idleTimeoutMillis: 10 * 60_000,
