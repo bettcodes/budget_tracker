@@ -1,8 +1,9 @@
+import { attachDatabasePool } from '@vercel/functions';
 import pg from 'pg';
 import { config } from './config.js';
 
-// The free plan allows 20 connections in total. Online, an old and a new copy of
-// the app overlap for a moment during each update, so each one takes fewer.
+// The free plan allows 20 connections in total. Online, several copies of the app
+// can run at once, so each one takes fewer.
 const MAX_CONNECTIONS = config.isProduction ? 3 : 5;
 
 // Keep DATE as "YYYY-MM-DD". The default turns it into a JavaScript Date,
@@ -22,7 +23,8 @@ export const pool = new pg.Pool({
   max: MAX_CONNECTIONS,
   connectionTimeoutMillis: 10_000,
   // Opening a connection takes seconds when the database is far away, so keep them.
-  idleTimeoutMillis: 10 * 60_000,
+  // Vercel pauses copies that are not in use, so there they must be given back soon.
+  idleTimeoutMillis: config.isOnVercel ? 5_000 : 10 * 60_000,
   keepAlive: true,
   keepAliveInitialDelayMillis: 30_000,
   query_timeout: 20_000, // a connection that has silently died must not hang the app
@@ -30,6 +32,9 @@ export const pool = new pg.Pool({
 
 // Without this, a dropped idle connection would crash the app.
 pool.on('error', (error) => console.error('Database connection lost:', error.message));
+
+// Lets Vercel close unused connections before it pauses this copy.
+if (config.isOnVercel) attachDatabasePool(pool);
 
 /** Opens connections before the first visitor needs them. */
 export function warmUp() {

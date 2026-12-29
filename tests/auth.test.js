@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hashPassword, hashToken, newToken, passwordMatches } from '../server/logic/passwords.js';
-import { rateLimiter } from '../server/logic/rate-limit.js';
 import { cleanEmail, validateNewPassword, validateSignup } from '../server/logic/validation.js';
 
 test('only the right password matches, and equal passwords get different hashes', async () => {
@@ -49,17 +48,4 @@ test('sign up reports every problem at once', () => {
     validateSignup({ name: ' Amina \n W ', email: 'A@b.com', password: 'chapati na beans' }).value,
     { name: 'Amina W', email: 'a@b.com', password: 'chapati na beans' },
   );
-});
-
-test('tries are limited per key, given back, and allowed again later', () => {
-  const limiter = rateLimiter(2, 15);
-  assert.equal(limiter.allow('a', 0), true);
-  assert.equal(limiter.allow('a', 0), true);
-  assert.equal(limiter.allow('a', 0), false);
-  assert.equal(limiter.allow('b', 0), true);
-  limiter.refund('a');
-  limiter.refund('a');
-  assert.equal(limiter.allow('a', 0), true);
-  assert.equal(limiter.allow('a', 0), false);
-  assert.equal(limiter.allow('a', 15 * 60_000), true);
 });

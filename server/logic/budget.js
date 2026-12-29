@@ -1,6 +1,6 @@
 // Budget rules. All amounts are whole cents and all dates are "YYYY-MM-DD".
 // "spending" is a Map from date to the total spent on that date.
-import { breakdown } from '../../shared/breakdown.js';
+import { breakdown } from '../../public/shared/breakdown.js';
 import { addDays, addMonths, calendarRange, daysBetween } from './dates.js';
 
 /** The budget that applied on a date, or undefined. */

@@ -1,4 +1,4 @@
-import { parseKsh } from '../../shared/money.js';
+import { parseKsh } from '../../public/shared/money.js';
 import { addDays, isDate } from './dates.js';
 
 export const CATEGORIES = [

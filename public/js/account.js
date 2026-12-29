@@ -6,7 +6,7 @@ const byId = (id) => document.getElementById(id);
 const form = byId('delete-account');
 
 // Loading a fresh page also clears this person's numbers from memory.
-const leave = () => location.replace('/login');
+const leave = () => location.replace('/login.html');
 
 export async function loadAccount() {
   form.reset();

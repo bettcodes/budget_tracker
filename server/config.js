@@ -33,18 +33,23 @@ function databaseUrl() {
 }
 
 function caCertificate() {
-  const file = path.resolve(rootDir, required('DB_CA_CERT'));
+  const value = required('DB_CA_CERT');
+  // Hosts without files, such as Vercel, hold the certificate's text instead of its location.
+  if (value.startsWith('-----BEGIN')) return value.replaceAll('\\n', '\n');
+  const file = path.resolve(rootDir, value);
   if (!existsSync(file)) stop(`No certificate found at ${file}. Download it from Aiven.`);
   return readFileSync(file, 'utf8');
 }
 
-const isProduction = process.env.NODE_ENV === 'production';
+const isOnVercel = Boolean(process.env.VERCEL);
+const isProduction = isOnVercel || process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT) || 3000;
 
 /** The app's own address, for links in emails. */
 function appUrl() {
-  // Render sets RENDER_EXTERNAL_URL by itself. APP_URL replaces it for a custom address.
-  const text = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL
+  // Vercel provides its own address. APP_URL replaces it.
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const text = process.env.APP_URL || (vercelHost && `https://${vercelHost}`)
     || (isProduction ? required('APP_URL') : `http://localhost:${port}`);
   if (!URL.canParse(text)) stop('APP_URL is not a valid address, for example https://example.com');
   const { protocol, origin } = new URL(text);
@@ -61,7 +66,7 @@ export const config = {
   // "npm run phone" lets other devices on the same Wi-Fi open the app.
   host: process.argv.includes('--phone') ? '0.0.0.0' : process.env.HOST || '127.0.0.1',
   isProduction,
-  isOnRender: process.env.RENDER === 'true',
+  isOnVercel,
   appUrl: appUrl(),
   smtpUrl,
   mailFrom: smtpUrl ? required('MAIL_FROM') : null,

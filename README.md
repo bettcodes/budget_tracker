@@ -80,31 +80,28 @@ Until email is set up, the reset link is printed in the terminal.
 | `server/routes/` | The API |
 | `server/logic/` | Money, date and password rules, separate from the database |
 | `server/queries/` | All the SQL |
-| `shared/` | Code used by both the browser and the server |
+| `public/shared/` | Code used by both the browser and the server |
 | `db/` | Database tables and test data |
 | `tests/` | Automated tests |
 
 ## Putting it online
 
-The app is ready for [Render](https://render.com). Create a **Web Service** from this
-repository, in the region closest to the database, with these settings:
-
-- Build command: `npm ci`
-- Start command: `npm run migrate && npm start`
-- Health check path: `/login`
-- A secret file called `ca.pem`, holding the database's CA certificate
+The app is set up for [Vercel](https://vercel.com), using `vercel.json` and `app.js`.
+Import this repository there and add these environment variables:
 
 | Variable | Value |
 |---|---|
-| `NODE_ENV` | `production` |
-| `HOST` | `0.0.0.0` |
-| `DB_CA_CERT` | `/etc/secrets/ca.pem` |
 | `DATABASE_URL` | The database's address |
-| `SMTP_URL` | The email service, for password resets. Render's free plan blocks ports 25, 465 and 587, so use 2525 |
+| `DB_CA_CERT` | The full text of the CA certificate, not a file name |
+| `SMTP_URL` | The email service, for password resets |
 | `MAIL_FROM` | The sender, such as `Money Tracker <hello@example.com>` |
 
-On other hosts, also set `APP_URL` to the app's `https://` address. The app expects
-one proxy in front of it that handles HTTPS.
+Each deploy updates the database tables first, and stops if a setting is missing.
+`regions` in `vercel.json` should be the one closest to the database. It is set to London.
+
+On an ordinary server, run `npm start` with `NODE_ENV=production`, `HOST=0.0.0.0` and
+`APP_URL` set to the app's `https://` address. The app expects one proxy in front of it
+that handles HTTPS.
 
 ## Status
 

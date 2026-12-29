@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { passwordMatches } from '../logic/passwords.js';
-import { rateLimiter } from '../logic/rate-limit.js';
+import { rateLimiter } from '../queries/rate-limits.js';
 import { deleteUser, getUser } from '../queries/users.js';
 import { endSession } from '../session.js';
 
 export const accountRoutes = Router();
 
-const passwordTries = rateLimiter(10, 15);
+const passwordTries = rateLimiter('delete account', 10, 15);
 
 accountRoutes.get('/', async (req, res) => {
   const { name, email } = await getUser(req.userId);
@@ -18,7 +18,7 @@ accountRoutes.delete('/', async (req, res) => {
   const password = req.body?.password;
   const fail = (status, error) => res.status(status).json({ error, fields: { password: error } });
   if (typeof password !== 'string' || !password) return fail(400, 'Enter your password.');
-  if (!passwordTries.allow(req.userId)) {
+  if (!await passwordTries.allow(req.userId)) {
     return fail(429, 'Too many tries. Wait a while, then try again.');
   }
 

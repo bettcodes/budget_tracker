@@ -12,7 +12,7 @@ function openForm() {
     resetToken = name.slice('reset='.length);
     name = 'reset';
     // Keep the secret link out of the address bar and history.
-    history.replaceState(null, '', '/login');
+    history.replaceState(null, '', '/login.html');
   }
   const form = forms.find(({ id }) => id === name) ?? byId('login');
   for (const other of forms) other.hidden = other !== form;

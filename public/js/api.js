@@ -28,8 +28,8 @@ async function send(method, path, body) {
     throw new Error('No connection. Check your internet and try again.');
   }
   if (response.status === 204) return null;
-  if (response.status === 401 && location.pathname !== '/login') {
-    location.replace('/login');
+  if (response.status === 401 && location.pathname !== '/login.html') {
+    location.replace('/login.html');
     return new Promise(() => {}); // the page is closing, so there is nothing more to show
   }
 

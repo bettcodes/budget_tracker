@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_CENTS, parseKsh } from '../shared/money.js';
+import { MAX_CENTS, parseKsh } from '../public/shared/money.js';
 
 test('typed amounts become exact cents', () => {
   const examples = {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { breakdown } from '../shared/breakdown.js';
+import { breakdown } from '../public/shared/breakdown.js';
 
 const ksh = (amount) => amount * 100;
 
