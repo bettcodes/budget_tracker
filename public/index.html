@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F2FF">
+  <title>Money Tracker</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main id="home" class="screen" hidden>
+    <header class="greeting">
+      <h1 id="greeting">Hi!</h1>
+      <button type="button" id="streak" class="streak" hidden></button>
+    </header>
+
+    <div class="switch" role="group" aria-label="Show">
+      <button type="button" data-view="day" aria-pressed="true">Day</button>
+      <button type="button" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" data-view="month" aria-pressed="false">Month</button>
+      <button type="button" data-view="year" aria-pressed="false">Year</button>
+    </div>
+
+    <section id="budget-card" class="budget-card" aria-live="polite">
+      <h2 id="budget-title">Left to spend today</h2>
+      <p id="budget-amount" class="big-number">…</p>
+      <p id="budget-note"></p>
+      <div id="budget-progress" hidden>
+        <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-labelledby="progress-label"><div id="progress-fill"></div></div>
+        <p id="progress-label"></p>
+      </div>
+      <a id="budget-setup" class="button primary" href="#settings" hidden>Set your budget</a>
+    </section>
+
+    <p id="upcoming" class="card upcoming" hidden></p>
+
+    <a id="jar-card" class="card goal-top jar-card" href="#goals" hidden></a>
+
+    <section id="home-day" class="card"></section>
+
+    <a class="button primary add-button" href="#add">Add a spend</a>
+  </main>
+
+  <main id="reports" class="screen" hidden>
+    <h1>Reports</h1>
+
+    <section id="recap" class="card recap" aria-labelledby="recap-title" hidden>
+      <h2 id="recap-title">Weekly recap</h2>
+      <p id="recap-text"></p>
+    </section>
+
+    <div class="switch" role="group" aria-label="Report length">
+      <button type="button" data-report="day" aria-pressed="false">Day</button>
+      <button type="button" data-report="week" aria-pressed="true">Week</button>
+      <button type="button" data-report="month" aria-pressed="false">Month</button>
+      <button type="button" data-report="year" aria-pressed="false">Year</button>
+    </div>
+
+    <p id="report-error" class="card" hidden></p>
+    <div id="report" hidden>
+      <div class="period-row">
+        <button type="button" class="arrow" id="report-earlier" aria-label="Earlier">‹</button>
+        <h2 id="report-title" aria-live="polite"></h2>
+        <button type="button" class="arrow" id="report-later" aria-label="Later">›</button>
+      </div>
+
+      <section class="card" aria-label="Total">
+        <p class="report-label">Total spent</p>
+        <p id="report-total" class="report-total"></p>
+        <p id="report-compare" class="report-compare"></p>
+        <p id="report-extras" class="hint"></p>
+      </section>
+
+      <section id="chart-card" class="card" aria-labelledby="chart-title">
+        <h2 id="chart-title">Spending by day</h2>
+        <p class="hint">Amounts in KSh. Tap a bar for details.</p>
+        <div id="chart-box" class="chart-box">
+          <canvas id="chart" role="img" aria-label="Bar chart of spending. The table below has the same numbers."></canvas>
+        </div>
+        <p id="chart-error" class="error" hidden></p>
+        <details class="history">
+          <summary>Show as a table</summary>
+          <table class="chart-table"><tbody id="chart-table"></tbody></table>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="category-title">
+        <h2 id="category-title">By category</h2>
+        <p id="top-areas" class="hint"></p>
+        <ol id="category-list" class="category-list"></ol>
+      </section>
+    </div>
+
+    <section id="badges" class="card" aria-labelledby="badges-title" hidden>
+      <h2 id="badges-title">Badges</h2>
+      <ul id="badge-list" class="badge-list"></ul>
+    </section>
+  </main>
+
+  <main id="add" class="screen" hidden>
+    <h1 id="form-title">Add a spend</h1>
+
+    <section id="repeats-section" hidden>
+      <h2 class="label">Tap to repeat today</h2>
+      <div id="repeats" class="repeats"></div>
+    </section>
+
+    <form id="spend-form" class="card" novalidate>
+      <label class="label" for="amount">Amount</label>
+      <div class="amount-box">
+        <span aria-hidden="true">KSh</span>
+        <input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0"
+               maxlength="16" aria-describedby="amount-error">
+      </div>
+      <p class="error" id="amount-error" data-error="amount"></p>
+
+      <fieldset aria-describedby="category-error">
+        <legend class="label">Category</legend>
+        <div id="categories" class="categories">
+          <label class="category savings-option" id="savings-option">
+            <input type="radio" name="category" value="savings">
+            <span class="icon" aria-hidden="true">🎯</span>
+            <span>Savings</span>
+          </label>
+        </div>
+      </fieldset>
+      <p class="error" id="category-error" data-error="category"></p>
+
+      <div id="goal-field" hidden>
+        <label class="label" for="goal">Which goal?</label>
+        <select id="goal" name="goal" class="field"></select>
+        <p id="goal-empty" class="hint">You have no goal to save for yet. <a href="#goals">Create a goal</a></p>
+        <p class="hint">Savings go into your jar and do not use up your budget.</p>
+      </div>
+
+      <div id="note-field">
+        <label class="label" for="note">What for? <span class="optional">(optional)</span></label>
+        <input id="note" name="note" class="field" maxlength="200" autocomplete="off"
+               placeholder="Lunch with friends" aria-describedby="note-error">
+        <p class="error" id="note-error" data-error="note"></p>
+      </div>
+
+      <label class="label" for="date">Date</label>
+      <div class="date-row">
+        <button type="button" class="chip" id="pick-today">Today</button>
+        <button type="button" class="chip" id="pick-yesterday">Yesterday</button>
+        <input id="date" name="date" type="date" class="field" required aria-describedby="date-error">
+      </div>
+      <p class="error" id="date-error" data-error="date"></p>
+
+      <button type="submit" class="button primary" id="save">Save spend</button>
+      <div id="edit-actions" class="edit-actions" hidden>
+        <button type="button" class="button quiet" id="cancel-edit">Cancel</button>
+        <button type="button" class="button danger" id="delete">Delete</button>
+      </div>
+    </form>
+
+    <section id="add-day" class="card"></section>
+  </main>
+
+  <main id="goals" class="screen" hidden>
+    <h1>Savings goals</h1>
+    <p class="hint">To add money, tap <a href="#add">Add</a> and choose Savings.</p>
+    <p id="goals-message" class="card">Loading…</p>
+    <div id="goal-list"></div>
+
+    <form id="goal-form" class="card" novalidate hidden>
+      <h2 id="goal-form-title">New goal</h2>
+
+      <label class="label" for="goal-name">What are you saving for?</label>
+      <input id="goal-name" name="name" class="field" maxlength="80" autocomplete="off"
+             placeholder="New phone" aria-describedby="goal-name-error">
+      <p class="error" id="goal-name-error" data-error="name"></p>
+
+      <label class="label" for="goal-target">How much do you need?</label>
+      <div class="amount-box">
+        <span aria-hidden="true">KSh</span>
+        <input id="goal-target" name="target" inputmode="decimal" autocomplete="off" placeholder="0"
+               maxlength="16" aria-describedby="goal-target-error">
+      </div>
+      <p class="error" id="goal-target-error" data-error="target"></p>
+
+      <label class="label" for="goal-deadline">By when?</label>
+      <input id="goal-deadline" name="deadline" type="date" class="field" aria-describedby="goal-deadline-error">
+      <p class="error" id="goal-deadline-error" data-error="deadline"></p>
+
+      <button type="submit" class="button primary" id="save-goal">Save goal</button>
+      <div class="edit-actions">
+        <button type="button" class="button quiet" id="cancel-goal">Cancel</button>
+        <button type="button" class="button danger" id="delete-goal" hidden>Delete</button>
+      </div>
+    </form>
+
+    <button type="button" class="button primary" id="new-goal" disabled>New goal</button>
+  </main>
+
+  <main id="settings" class="screen" hidden>
+    <h1>Settings</h1>
+    <form id="budget-form" class="card" novalidate>
+      <h2>Your budget</h2>
+      <p id="budget-summary" class="hint"></p>
+
+      <fieldset aria-describedby="period-error">
+        <legend class="label">How often?</legend>
+        <div id="periods" class="periods"></div>
+      </fieldset>
+      <p class="error" id="period-error" data-error="period"></p>
+
+      <label class="label" for="budget-amount-input">Amount to spend</label>
+      <div class="amount-box">
+        <span aria-hidden="true">KSh</span>
+        <input id="budget-amount-input" name="amount" inputmode="decimal" autocomplete="off" placeholder="0"
+               maxlength="16" aria-describedby="budget-amount-error">
+      </div>
+      <p class="error" id="budget-amount-error" data-error="amount"></p>
+
+      <section id="breakdown" class="breakdown" aria-labelledby="breakdown-title" hidden>
+        <h3 id="breakdown-title" class="label">Planned split</h3>
+        <dl id="breakdown-list"></dl>
+        <p class="hint">Home adjusts this as you spend.</p>
+      </section>
+
+      <label class="label" for="start-date">Start date</label>
+      <input id="start-date" name="startDate" type="date" class="field"
+             aria-describedby="start-date-hint start-date-error">
+      <p class="hint" id="start-date-hint">The day your money arrives, such as HELB. The budget repeats from this date.</p>
+      <p class="error" id="start-date-error" data-error="startDate"></p>
+
+      <button type="submit" class="button primary" id="save-budget">Save budget</button>
+      <p class="hint">Keep savings out of this amount. It is for spending only.</p>
+    </form>
+
+    <section class="card account" aria-labelledby="account-title">
+      <h2 id="account-title">Your account</h2>
+      <p id="account-name"></p>
+      <p id="account-email" class="hint"></p>
+      <button type="button" class="button quiet" id="log-out">Log out</button>
+
+      <details id="delete-section" class="history">
+        <summary>Delete my account</summary>
+        <form id="delete-account" novalidate>
+          <p>This removes your account, spending, budgets, savings goals and badges. It cannot be undone.</p>
+          <input id="delete-username" type="email" autocomplete="username" hidden>
+          <label class="label" for="delete-password">Your password</label>
+          <input id="delete-password" name="password" type="password" class="field" maxlength="128"
+                 autocomplete="current-password" aria-describedby="delete-password-error">
+          <p class="error" id="delete-password-error" data-error="password"></p>
+          <button type="submit" class="button danger" id="delete-account-button">Delete everything</button>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="#home"><span aria-hidden="true">🏠</span>Home</a>
+    <a href="#reports"><span aria-hidden="true">📊</span>Reports</a>
+    <a href="#add"><span aria-hidden="true">➕</span>Add</a>
+    <a href="#goals"><span aria-hidden="true">🎯</span>Goals</a>
+    <a href="#settings"><span aria-hidden="true">⚙️</span>Settings</a>
+  </nav>
+
+  <div class="toast" id="toast" role="status">
+    <span id="toast-text"></span>
+    <button type="button" id="toast-action" hidden></button>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

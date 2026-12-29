@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F2FF">
+  <title>Money Tracker</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="login">
+    <header class="login-header">
+      <p class="login-name">Money Tracker</p>
+      <p>Know what you can spend today, and save for what you want.</p>
+    </header>
+
+    <form id="login" class="card" novalidate hidden>
+      <h1>Log in</h1>
+      <label class="label" for="login-email">Email</label>
+      <input id="login-email" name="email" type="email" class="field" autocomplete="username" maxlength="254">
+
+      <label class="label" for="login-password">Password</label>
+      <div class="password-row">
+        <input id="login-password" name="password" type="password" class="field" autocomplete="current-password" maxlength="128">
+        <button type="button" class="chip" data-show="login-password" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      <p class="error" data-error="form" role="alert"></p>
+
+      <button type="submit" class="button primary">Log in</button>
+      <p class="login-links"><a href="#forgot">Forgot password?</a><a href="#signup">Create an account</a></p>
+    </form>
+
+    <form id="signup" class="card" novalidate hidden>
+      <h1>Create an account</h1>
+      <label class="label" for="signup-name">Your name</label>
+      <input id="signup-name" name="name" class="field" autocomplete="name" maxlength="80" aria-describedby="signup-name-error">
+      <p class="error" id="signup-name-error" data-error="name"></p>
+
+      <label class="label" for="signup-email">Email</label>
+      <input id="signup-email" name="email" type="email" class="field" autocomplete="username" maxlength="254" aria-describedby="signup-email-error">
+      <p class="error" id="signup-email-error" data-error="email"></p>
+
+      <label class="label" for="signup-password">Password</label>
+      <div class="password-row">
+        <input id="signup-password" name="password" type="password" class="field" autocomplete="new-password" maxlength="128"
+               aria-describedby="signup-password-hint signup-password-error">
+        <button type="button" class="chip" data-show="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      <p class="hint" id="signup-password-hint">At least 10 characters. Do not use your M&#8209;PESA PIN.</p>
+      <p class="error" id="signup-password-error" data-error="password"></p>
+      <p class="error" data-error="form" role="alert"></p>
+
+      <button type="submit" class="button primary">Create account</button>
+      <p class="login-links"><a href="#login">I already have an account</a></p>
+    </form>
+
+    <form id="forgot" class="card" novalidate hidden>
+      <h1>Forgot password?</h1>
+      <p class="hint">Enter your email and we will send you a link to choose a new one.</p>
+      <label class="label" for="forgot-email">Email</label>
+      <input id="forgot-email" name="email" type="email" class="field" autocomplete="username" maxlength="254" aria-describedby="forgot-email-error">
+      <p class="error" id="forgot-email-error" data-error="email"></p>
+      <p class="error" data-error="form" role="alert"></p>
+      <p id="forgot-done" class="goal-message" role="status" hidden>If that email has an account, a link is on its way. It works for 1 hour. Check your spam folder too.</p>
+
+      <button type="submit" class="button primary">Send link</button>
+      <p class="login-links"><a href="#login">Back to log in</a></p>
+    </form>
+
+    <form id="reset" class="card" novalidate hidden>
+      <h1>Choose a new password</h1>
+      <label class="label" for="reset-password">New password</label>
+      <div class="password-row">
+        <input id="reset-password" name="password" type="password" class="field" autocomplete="new-password" maxlength="128"
+               aria-describedby="reset-password-hint reset-password-error">
+        <button type="button" class="chip" data-show="reset-password" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      <p class="hint" id="reset-password-hint">At least 10 characters. This logs you out on all your devices.</p>
+      <p class="error" id="reset-password-error" data-error="password"></p>
+      <p class="error" data-error="form" role="alert"></p>
+
+      <button type="submit" class="button primary">Save password</button>
+      <p class="login-links"><a href="#forgot">Ask for a new link</a></p>
+    </form>
+  </main>
+
+  <div class="toast" id="toast" role="status">
+    <span id="toast-text"></span>
+    <button type="button" id="toast-action" hidden></button>
+  </div>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>
